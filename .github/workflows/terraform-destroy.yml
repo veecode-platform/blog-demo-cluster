@@ -5,7 +5,7 @@ on:
 
 env:
   CLUSTER_NAME: blog-demo-cluster
-  DEVPORTAL_CLUSTER_NAME: "dd69495e-d62a-426d-aa00-b4d71e43581b"
+  DEVPORTAL_CLUSTER_NAME: "my-devportal-cluster"
 
 jobs:
   init:
@@ -102,24 +102,24 @@ jobs:
           curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
           install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
           rm argocd-linux-amd64        
-          argocd cluster rm -y k3d-blog-demo-cluster --server argocd.apr.vee.codes --auth-token ${{ secrets.ARGOCD_TOKEN }}
+          argocd cluster rm -y k3d-blog-demo-cluster --server argocd.example.com --auth-token ${{ secrets.ARGOCD_TOKEN }}
       #DELETE Dashboards on Grafana API
       - name: Delete Dashboards from project
         continue-on-error: true
         run: |
           TAG="blog-demo-cluster"
           # Passo 1: Verificar se existem painéis com a tag específica
-          response=$(curl -s -o /dev/null -w "%{http_code}" -X GET "https://grafana.platform.vee.codes/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
+          response=$(curl -s -o /dev/null -w "%{http_code}" -X GET "https://grafana.example.com/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
           if [ "$response" -ne 200 ]; then
               echo "Não foram encontrados painéis com a tag '${TAG}'. Nenhum painel será excluído."
               exit 0
           fi
           # Passo 2: Obter lista de UIDs dos painéis com a tag específica
-          panel_uids=$(curl -s -X GET "https://grafana.platform.vee.codes/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" | jq -r '.[] | .uid')
+          panel_uids=$(curl -s -X GET "https://grafana.example.com/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" | jq -r '.[] | .uid')
           
           # Passo 3: Excluir cada painel obtido no passo 1
           for panel_uid in $panel_uids; do
-              response=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "https://grafana.platform.vee.codes/api/dashboards/uid/${panel_uid}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
+              response=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "https://grafana.example.com/api/dashboards/uid/${panel_uid}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
               if [ "$response" -eq 200 ]; then
                   echo "Painel com ID ${panel_uid} excluído com sucesso."
               else

@@ -7,5 +7,5 @@ fullnameOverride: postgres-postgresql
 global:
   postgresql:
     auth:
-      postgresPassword: vkpr123
+      postgresPassword: "CHANGE_ME"
       database: kong

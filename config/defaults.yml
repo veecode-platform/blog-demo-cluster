@@ -1,7 +1,7 @@
 ---
 cluster_name: "blog-demo-cluster"
-VPC_ID: "vpc-0a59355eac69c9395"
-SUBNET_ID: "subnet-0a9d7006b9e02e8b2"
+VPC_ID: "vpc-0123456789abcdef0"
+SUBNET_ID: "subnet-0123456789abcdef0"
 instance_type: "t3.large"
-keypair: "platform_kp"
+keypair: "my-keypair"
 volume_size: "30"

@@ -8,7 +8,7 @@ env:
   USERNAME: ec2-user
   CLUSTER_NAME: blog-demo-cluster
   SERVICE_ACCOUNT_NAMESPACE: ${{ github.repository_owner }}
-  DEVPORTAL_CLUSTER_NAME: "dd69495e-d62a-426d-aa00-b4d71e43581b"
+  DEVPORTAL_CLUSTER_NAME: "my-devportal-cluster"
 jobs:
   apply:
     name: Create Cluster
@@ -85,12 +85,6 @@ jobs:
           sed -i "s|$CERTIFICATE|    insecure-skip-tls-verify: true|g" ~/.kube/config
           sed -i "s|0.0.0.0|${{ env.Host }}|g" ~/.kube/config
 
-      - name: Upload kube config
-        uses: actions/upload-artifact@v4
-        with:
-          name: kube-config
-          path: ~/.kube/config
-
       - name: Write Catalogo Info
         run: |
           yq e '.metadata.environment.public_ip = "${{ env.Host }}"' -i .platform/component.yaml
@@ -158,7 +152,7 @@ jobs:
         run: |
           CURRENT_CONTEXT=$(kubectl config current-context)
           echo "Contexto atual do kubectl: $CURRENT_CONTEXT"
-          if [[ "$CURRENT_CONTEXT" != *"do-nyc3-vkpr-cluster-apr"* ]]; then
+          if [[ "$CURRENT_CONTEXT" != *"my-devportal-cluster"* ]]; then
             echo "Erro: o contexto atual do kubectl não está configurado para o cluster da DigitalOcean."
             exit 1
           fi
@@ -317,7 +311,7 @@ jobs:
                   timeout: 10s
               exporters:
                 otlp:
-                  endpoint: 34.199.187.50:30003
+                  endpoint: observability.example.com:30003
                   tls:
                     insecure: true
               service:
@@ -355,7 +349,7 @@ jobs:
       - name: Getting uid from Prometheus datasource
         continue-on-error: true
         run: |
-          export UID_METRICS_DASHBOARD=$(curl -k -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" --url https://grafana.obs-central-apr.platform.vee.codes/api/datasources | jq '.[] | select(.type == "prometheus")'.uid)
+          export UID_METRICS_DASHBOARD=$(curl -k -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" --url https://grafana.example.com/api/datasources | jq '.[] | select(.type == "prometheus")'.uid)
           echo "UID_METRICS = $UID_METRICS_DASHBOARD" 
           if [ -z "$UID_METRICS_DASHBOARD" ]; then
               echo "Error: The UID is empty. There may have been an issue."
@@ -378,17 +372,17 @@ jobs:
         run: |
           TAG="blog-demo-cluster"
           # Passo 1: Verificar se existem painéis com a tag específica
-          response=$(curl -k -s -o /dev/null -w "%{http_code}" -X GET "https://grafana.obs-central-apr.platform.vee.codes/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
+          response=$(curl -k -s -o /dev/null -w "%{http_code}" -X GET "https://grafana.example.com/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
           if [ "$response" -ne 200 ]; then
               echo "Não foram encontrados painéis com a tag '${TAG}'. Nenhum painel será excluído."
               exit 0
           fi
           # Passo 2: Obter lista de UIDs dos painéis com a tag específica
-          panel_uids=$(curl -k -s -X GET "https://grafana.obs-central-apr.platform.vee.codes/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" | jq -r '.[] | .uid')
+          panel_uids=$(curl -k -s -X GET "https://grafana.example.com/api/search?tag=${TAG}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" | jq -r '.[] | .uid')
           
           # Passo 3: Excluir cada painel obtido no passo 1
           for panel_uid in $panel_uids; do
-              response=$(curl -k -s -o /dev/null -w "%{http_code}" -X DELETE "https://grafana.obs-central-apr.platform.vee.codes/api/dashboards/uid/${panel_uid}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
+              response=$(curl -k -s -o /dev/null -w "%{http_code}" -X DELETE "https://grafana.example.com/api/dashboards/uid/${panel_uid}" -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}")
               if [ "$response" -eq 200 ]; then
                   echo "Painel com ID ${panel_uid} excluído com sucesso."
               else
@@ -404,4 +398,4 @@ jobs:
           -H "Accept: application/json" \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer ${{ secrets.GRAFANA_API_TOKEN }}" \
-          --url https://grafana.obs-central-apr.platform.vee.codes/api/dashboards/db
+          --url https://grafana.example.com/api/dashboards/db
