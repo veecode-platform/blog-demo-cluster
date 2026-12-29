@@ -15,7 +15,7 @@ prometheus:
     remoteWrite:
     - name: prometheus-otlp-central
       sendExemplars: true
-      url: http://34.199.187.50:30002/api/v1/write
+      url: http://observability.example.com:30002/api/v1/write
     scrapeInterval: 10s
 prometheus-node-exporter:
   hostRootFsMount:

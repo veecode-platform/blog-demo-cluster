@@ -11,6 +11,6 @@ config:
   allow_any_domain: true
   tos_accepted: true
   fail_backoff_minutes: 1
-  account_email: 'platformss@vee.codes'
+  account_email: 'platform@example.com'
   api_uri: https://acme-staging-v02.api.letsencrypt.org/directory  
 plugin: acme

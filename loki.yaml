@@ -6,4 +6,4 @@ promtail:
     logLevel: info
     serverPort: 3101
     clients:
-      - url: http://34.199.187.50:30001/loki/api/v1/push
+      - url: http://observability.example.com:30001/loki/api/v1/push
